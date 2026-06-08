@@ -1,0 +1,85 @@
+{% extends 'timesheets/base.html' %}
+
+{% block content %}
+
+<h2>Delete Entry</h2>
+
+<div class="form-section"
+     style="border-left:5px solid #dc3545;">
+
+    <p>
+
+        Are you sure you want to delete
+
+        <strong>{{ entry.task.title }}</strong>
+
+        on
+
+        <strong>{{ entry.date }}</strong> ?
+
+    </p>
+
+    <form method="POST" id="deleteForm">
+
+        {% csrf_token %}
+
+        <button type="submit"
+                class="btn btn-delete">
+            Yes, Delete Permanently
+        </button>
+
+        <a href="{% url 'timesheet_list' %}"
+           style="margin-left:10px;">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+<script>
+
+$(document).ready(function(){
+
+    $('#deleteForm').submit(function(e){
+
+        e.preventDefault();
+
+        $.ajax({
+
+            type: 'POST',
+
+            url: '',
+
+            data: {
+                csrfmiddlewaretoken:
+                $('[name=csrfmiddlewaretoken]').val()
+            },
+
+            success: function(response){
+
+                if(response.status === 'success'){
+
+                    alert('Timesheet Deleted Successfully');
+
+                    window.location.href = '/timesheets/';
+
+                }
+
+            },
+
+            error: function(){
+
+                alert('Something went wrong');
+
+            }
+
+        });
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

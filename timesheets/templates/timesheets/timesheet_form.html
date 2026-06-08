@@ -1,0 +1,157 @@
+{% extends 'timesheets/base.html' %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+<h2 class="mb-4">Update Timesheet Entry</h2>
+
+<div class="form-section">
+
+    <form method="POST" id="updateForm">
+
+        {% csrf_token %}
+        {{ form.as_div }}
+
+        <button type="submit"
+                class="btn btn-primary">
+            Update
+        </button>
+
+        <a href="{% url 'timesheet_list' %}"
+           style="margin-left:10px;">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+</div>
+
+<script>
+
+$(document).ready(function(){
+
+    $('#id_project').change(function(){
+
+        var projectId = $(this).val();
+
+        $.ajax({
+
+            url: "{% url 'ajax_load_modules' %}",
+
+            data: {
+                project_id: projectId
+            },
+
+            success: function(data){
+
+                $('#id_module').html(
+                    '<option value="">Select Module</option>'
+                );
+
+                $('#id_task').html(
+                    '<option value="">Select Task</option>'
+                );
+
+                $.each(data, function(index, module){
+
+                    $('#id_module').append(
+
+                        '<option value="' +
+                        module.id +
+                        '">' +
+                        module.name +
+                        '</option>'
+
+                    );
+
+                });
+
+            }
+
+        });
+
+    });
+
+
+    $('#id_module').change(function(){
+
+        var moduleId = $(this).val();
+
+        $.ajax({
+
+            url: "{% url 'ajax_load_tasks' %}",
+
+            data: {
+                module_id: moduleId
+            },
+
+            success: function(data){
+
+                $('#id_task').html(
+                    '<option value="">Select Task</option>'
+                );
+
+                $.each(data, function(index, task){
+
+                    $('#id_task').append(
+
+                        '<option value="' +
+                        task.id +
+                        '">' +
+                        task.title +
+                        '</option>'
+
+                    );
+
+                });
+
+            }
+
+        });
+
+    });
+
+
+    $('#updateForm').submit(function(e){
+
+        e.preventDefault();
+
+        var formData = $(this).serialize();
+
+        $.ajax({
+
+            type: 'POST',
+
+            url: '',
+
+            data: formData,
+
+            success: function(response){
+
+                if(response.status === 'success'){
+
+                    alert('Timesheet Updated Successfully');
+
+                    window.location.href = '/timesheets/';
+
+                }
+
+            },
+
+            error: function(){
+
+                alert('Something went wrong');
+
+            }
+
+        });
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

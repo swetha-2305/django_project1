@@ -1,0 +1,165 @@
+{% extends 'timesheets/base.html' %}
+
+{% block content %}
+
+<h2>Daily Timesheet Log</h2>
+
+<div class="form-section">
+    <h3>Add New Entry</h3>
+
+    <form method="POST" id="timesheetForm">
+        {% csrf_token %}
+        {{ form.as_div }}
+
+        <button type="submit"
+                class="btn btn-success text-white">
+            Save Entry
+        </button>
+    </form>
+</div>
+
+<h3>My Entries</h3>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Project</th>
+            <th>Module</th>
+            <th>Task</th>
+            <th>Hours</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for entry in entries %}
+        <tr>
+            <td>{{ entry.date }}</td>
+            <td>{{ entry.project.name }}</td>
+            <td>{{ entry.module }}</td>
+            <td>{{ entry.task }}</td>
+            <td>{{ entry.hours }}</td>
+
+            <td>
+                <a href="{% url 'timesheet_update' entry.pk %}"
+                   class="btn btn-warning btn-sm">
+                    Edit
+                </a>
+
+                <a href="{% url 'timesheet_delete' entry.pk %}"
+                   class="btn btn-danger btn-sm">
+                    Delete
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="text-center">
+                No entries found.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+$(document).ready(function () {
+
+    
+    function loadTasks(moduleId, selectedTaskId = null) {
+
+        if (!moduleId) {
+            $('#id_task').html('<option value="">Select Task</option>');
+            return;
+        }
+
+        $.ajax({
+            url: "{% url 'ajax_load_tasks' %}",
+            data: {
+                module_id: moduleId
+            },
+
+            success: function (data) {
+
+                $('#id_task').html('<option value="">Select Task</option>');
+
+                $.each(data, function (index, task) {
+
+                    let selected = (selectedTaskId == task.id) ? "selected" : "";
+
+                    $('#id_task').append(
+                        '<option value="' + task.id + '" ' + selected + '>' +
+                        task.title +
+                        '</option>'
+                    );
+                });
+            }
+        });
+    }
+
+    $('#id_project').change(function () {
+
+        var projectId = $(this).val();
+
+        $.ajax({
+            url: "{% url 'ajax_load_modules' %}",
+            data: {
+                project_id: projectId
+            },
+
+            success: function (data) {
+
+                $('#id_module').html('<option value="">Select Module</option>');
+                $('#id_task').html('<option value="">Select Task</option>');
+
+                $.each(data, function (index, module) {
+
+                    $('#id_module').append(
+                        '<option value="' + module.id + '">' +
+                        module.name +
+                        '</option>'
+                    );
+                });
+            }
+        });
+    });
+
+    $('#id_module').change(function () {
+        loadTasks($(this).val());
+    });
+
+    let moduleId = $('#id_module').val();
+    let taskId = $('#id_task').val();
+
+    if (moduleId) {
+        loadTasks(moduleId, taskId);
+    }
+
+    $('#timesheetForm').submit(function (e) {
+
+        e.preventDefault();
+
+        $.ajax({
+            type: 'POST',
+            url: '',
+            data: $(this).serialize(),
+
+            success: function (response) {
+
+                if (response.status === 'success') {
+                    alert('Timesheet Saved Successfully');
+                    location.reload();
+                }
+            },
+
+            error: function () {
+                alert('Something went wrong');
+            }
+        });
+    });
+
+});
+</script>
+
+{% endblock %}
